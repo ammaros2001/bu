@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Tracker | مدير الأعمال الشخصي</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js for Dashboard -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Page -->
+    <section id="login-page" class="login-container">
+        <div class="login-box">
+            <h1>Business Tracker</h1>
+            <p class="login-subtitle">مدير الأعمال الشخصي</p>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" placeholder="أدخل اسم المستخدم" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-login">تسجيل الدخول</button>
+                <p id="login-error" class="login-error"></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main App (Hidden until login) -->
+    <div id="app-container" class="app-hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2>Business Tracker</h2>
+            <nav>
+                <ul>
+                    <li><a onclick="showPage('dashboard')" id="nav-dashboard" class="active"><span>الرئيسية</span></a></li>
+                    <li><a onclick="showPage('add-business')" id="nav-add-business"><span>إضافة بزنس جديد</span></a></li>
+                    <li><a onclick="showPage('manage-business')" id="nav-manage-business"><span>إدارة البزنس</span></a></li>
+                    <li><a onclick="showPage('archive')" id="nav-archive"><span>أرشيف البزنس</span></a></li>
+                    <li><a onclick="logout()" id="nav-logout"><span>تسجيل الخروج</span></a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            
+            <!-- Dashboard Page -->
+            <section id="dashboard" class="page active">
+                <header>
+                    <h1>لوحة التحكم</h1>
+                </header>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>إجمالي البزنسات</h3>
+                        <p id="stat-total-business">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>بزنسات نشطة</h3>
+                        <p id="stat-active-business">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>بزنسات مغلقة</h3>
+                        <p id="stat-closed-business">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>إجمالي المبيعات</h3>
+                        <p id="stat-total-profit">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>إجمالي المصروفات</h3>
+                        <p id="stat-total-expenses">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>إجمالي الخسائر</h3>
+                        <p id="stat-total-losses">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>إجمالي الأرباح</h3>
+                        <p id="stat-avg-profit">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>نسبة الربح </h3>
+                        <p id="stat-success-rate">0%</p>
+                    </div>
+                </div>
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <h3>الأرباح والخسائر</h3>
+                        <canvas id="profitChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h3>توزيع المصروفات</h3>
+                        <canvas id="expensesChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h3>حالة البزنسات</h3>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Add Business Page -->
+            <section id="add-business" class="page">
+                <header>
+                    <h1>إضافة بزنس جديد</h1>
+                </header>
+                <div class="form-container">
+                    <div class="form-group">
+                        <label>نوع البزنس</label>
+                        <select id="business-type" onchange="toggleBusinessFields()">
+                            <option value="local">شراء محلي</option>
+                            <option value="china">شراء من الصين</option>
+                        </select>
+                    </div>
+
+                    <!-- Common Fields -->
+                    <div class="form-group">
+                        <label>اسم المنتج</label>
+                        <input type="text" id="product-name" placeholder="مثال: هواتف ذكية">
+                    </div>
+
+                    <!-- Local Fields -->
+                    <div id="local-fields">
+                        <div class="form-group">
+                            <label>مكان الشراء</label>
+                            <input type="text" id="purchase-location">
+                        </div>
+                        <div class="form-group">
+                            <label>تاريخ الشراء</label>
+                            <input type="date" id="purchase-date">
+                        </div>
+                        <div class="form-group">
+                            <label>عدد القطع</label>
+                            <input type="number" id="local-quantity">
+                        </div>
+                        <div class="form-group">
+                            <label>التكلفة الكلية (دينار)</label>
+                            <input type="number" id="local-total-cost">
+                        </div>
+                    </div>
+
+                    <!-- China Fields -->
+                    <div id="china-fields" class="hidden">
+                        <div class="form-group">
+                            <label>عدد القطع</label>
+                            <input type="number" id="china-quantity">
+                        </div>
+                        <div class="form-group">
+                            <label>وزن الشحنة (كجم)</label>
+                            <input type="number" step="0.01" id="china-weight">
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>سعر المنتجات ($)</label>
+                                <input type="number" id="china-price-usd">
+                            </div>
+                            <div class="form-group">
+                                <label>سعر المنتجات (دينار)</label>
+                                <input type="number" id="china-price-iqd">
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>تكلفة الشحن ($)</label>
+                                <input type="number" id="china-shipping-usd">
+                            </div>
+                            <div class="form-group">
+                                <label>تكلفة الشحن (دينار)</label>
+                                <input type="number" id="china-shipping-iqd">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>تاريخ الطلب</label>
+                            <input type="date" id="china-order-date">
+                        </div>
+                    </div>
+
+                    <!-- Sponsored Ads Section -->
+                    <hr style="border: 0.5px solid var(--border-color); margin: 20px 0;">
+                    <h3 style="color: var(--accent-color); margin-bottom: 15px;">إعلان ممول (اختياري)</h3>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="is-sponsored-add"> إضافة إعلان ممول
+                        </label>
+                    </div>
+                    
+                    <div id="sponsored-fields-add" class="hidden">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label>تكلفة الإعلان ($)</label>
+                                <input type="number" id="ad-cost-usd-add">
+                            </div>
+                            <div class="form-group">
+                                <label>تكلفة الإعلان (دينار)</label>
+                                <input type="number" id="ad-cost-iqd-add">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="save-business-btn">حفظ البزنس</button>
+                </div>
+            </section>
+
+            <!-- Manage Business Page -->
+            <section id="manage-business" class="page">
+                <header>
+                    <h1>إدارة البزنسات</h1>
+                </header>
+                <div id="business-list" class="business-grid">
+                    <!-- Business cards will be injected here -->
+                </div>
+            </section>
+
+            <!-- Archive Page -->
+            <section id="archive" class="page">
+                <header>
+                    <h1>أرشيف البزنس</h1>
+                </header>
+                <div class="archive-container">
+                    <div id="archive-list" class="archive-list">
+                        <!-- Archive items will be injected here -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Business Details Modal -->
+        <div id="business-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" id="close-modal-btn">&times;</span>
+                <h2 id="modal-title" style="color: var(--accent-color); margin-bottom: 20px;">تفاصيل البزنس</h2>
+                <div id="modal-body">
+                    <!-- Details injected here -->
+                </div>
+                <hr style="border: 0.5px solid var(--border-color); margin: 20px 0;">
+                
+                <h3>تسجيل مبيعات</h3>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>الكمية المباعة</label>
+                    <input type="number" id="sale-quantity">
+                </div>
+                <div class="form-group">
+                    <label>سعر بيع القطعة (دينار)</label>
+                    <input type="number" id="sale-price">
+                </div>
+
+                <div class="business-actions">
+                    <button class="btn btn-success" id="record-sale-btn">تسجيل البيع</button>
+                    <button class="btn btn-danger" id="close-business-btn">إغلاق البزنس</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Business Modal -->
+        <div id="edit-business-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" id="close-edit-modal-btn">&times;</span>
+                <h2 style="color: var(--accent-color); margin-bottom: 20px;">تعديل البزنس</h2>
+                <div id="edit-modal-body">
+                    <!-- Edit form injected here -->
+                </div>
+                <div class="business-actions" style="margin-top: 20px;">
+                    <button class="btn btn-primary" id="save-edit-btn">حفظ التعديلات</button>
+                    <button class="btn btn-danger" id="cancel-edit-btn">إلغاء</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Details Modal -->
+        <div id="sales-modal" class="modal">
+            <div class="modal-content">
+                <span class="close-modal" id="close-sales-modal-btn">&times;</span>
+                <h2 style="color: var(--accent-color); margin-bottom: 20px;">تفاصيل المبيعات</h2>
+                <div id="sales-modal-body">
+                    <!-- Sales details injected here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Scripts -->
+    <script type="module" src="script.js"></script>
+    <script>
+        // Simple page switcher
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            document.querySelectorAll('.sidebar nav ul li a').forEach(a => a.classList.remove('active'));
+            document.getElementById('nav-' + pageId).classList.add('active');
+        }
+
+        function toggleBusinessFields() {
+            const type = document.getElementById('business-type').value;
+            if (type === 'local') {
+                document.getElementById('local-fields').classList.remove('hidden');
+                document.getElementById('china-fields').classList.add('hidden');
+            } else {
+                document.getElementById('local-fields').classList.add('hidden');
+                document.getElementById('china-fields').classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('is-sponsored-add').addEventListener('change', function() {
+            const sponsoredFields = document.getElementById('sponsored-fields-add');
+            if (this.checked) {
+                sponsoredFields.classList.remove('hidden');
+            } else {
+                sponsoredFields.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('close-modal-btn').onclick = function() {
+            document.getElementById('business-modal').style.display = 'none';
+        }
+
+        document.getElementById('close-edit-modal-btn').onclick = function() {
+            document.getElementById('edit-business-modal').style.display = 'none';
+        }
+
+        document.getElementById('close-sales-modal-btn').onclick = function() {
+            document.getElementById('sales-modal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('business-modal');
+            const editModal = document.getElementById('edit-business-modal');
+            const salesModal = document.getElementById('sales-modal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+            if (event.target == editModal) {
+                editModal.style.display = "none";
+            }
+            if (event.target == salesModal) {
+                salesModal.style.display = "none";
+            }
+        }
+        
+        // Expose showPage to global scope for onclick handlers
+        window.showPage = showPage;
+        window.toggleBusinessFields = toggleBusinessFields;
+    </script>
+</body>
+</html>
